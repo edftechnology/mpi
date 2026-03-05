@@ -1,87 +1,108 @@
-# Como instalar/configurar/usar o `shell_scripts` no `Linux Ubuntu`
+# Como instalar/configurar/usar o `mpi` no `Linux Ubuntu`
 
 ## Resumo
 
-Guia direto para instalar o `shell_scripts` no seu projeto.
+Neste documento estão contidos os principais comandos e configurações para instalar/configurar/usar o `mpi` no `Linux Ubuntu`.
 
 ## _Abstract_
 
-_A straightforward guide to installing `shell_scripts` in your project._
-
+_This document contains the main commands and settings to install/configure/use the `mpi` on `Linux Ubuntu`._
 
 ## Descrição
 
-### `shell_scripts`
+### `mpi`
 
-O `shell_scripts` é um repositório do `GitHub` para consolidar códigos genéricos em `shell` para
-serem utilizados em qualquer outro projeto. Ele também inclui um _script_ chamado `prepare_repo.sh`
-que clona outros repos dentro do seu projeto com demais códigos genéricos em diversas linguagens e
-arquivos que são convenientes existirem em projetos.
-
+O `MPI (Message Passing Interface)` é um padrão de comunicação para programas paralelos que permite que vários processos executem simultaneamente e troquem informações entre si. Ele é amplamente usado em computação científica, HPC (High Performance Computing) e aplicações que precisam dividir um cálculo grande em várias partes.
 
 ## Pré-requisitos
 
-- Git instalado
-- SSH key configurada no GitHub
-- Acesso ao GitHub (repositório `edftechnology/shell_scripts`)
+- `Git` instalado
+- SSH key configurada no `GitHub`
+- Acesso ao GitHub (repositório `edftechnology/mpi`)
 
 
-## 1. Clonar o repo `shell_scripts` no repositório do seu projeto
+## 6. Configurar/Instalar/Usar o `Message Passing Interface (MPI)`
 
-Para clonar o `shell_scripts`, siga os passos abaixo:
+Para configurar/instalar/usar o `OpemFOAM` no `Linux Ubuntu`, siga os passos abaixo:
 
-1. Abra o `Terminal Emulator`. Você pode fazer isso pressionando:
+1. Abrir o `mpi`. Você pode fazer isso pressionando:
 
     ```bash
     Ctrl + Alt + T
     ```
 
-2. Acessar a pasta do seu projeto:
 
-```bash
-cd <caminho_ate_o_projeto>
-```
+2. Certifique-se de que seu sistema esteja limpo e atualizado.
 
-3. Clonar o `shell_scripts`:
+    2.1 Limpar o `cache` do gerenciador de pacotes `apt`. Especificamente, ele remove todos os arquivos de pacotes (`.deb`) baixados pelo `apt` e armazenados em `/var/cache/apt/archives/`. Digite o seguinte comando:
+    ```bash
+    sudo apt clean
+    ```
 
-```bash
-git submodule add \
-    git@github.com:edftechnology/shell_scripts.git \
-    subs/submodules/shell_scripts
-```
+    2.2 Remover pacotes `.deb` antigos ou duplicados do `cache` local. É útil para liberar espaço, pois remove apenas os pacotes que não podem mais ser baixados (ou seja, versões antigas de pacotes que foram atualizados). Digite o seguinte comando:
+    ```bash
+    sudo apt autoclean
+    ```
+
+    2.3 Remover pacotes que foram automaticamente instalados para satisfazer as dependências de outros pacotes e que não são mais necessários. Digite o seguinte comando:
+    ```bash
+    sudo apt autoremove -y
+    ```
+
+    2.4 Buscar as atualizações disponíveis para os pacotes que estão instalados em seu sistema. Digite o seguinte comando e pressione `Enter`:
+    ```bash
+    sudo apt update
+    ```
+
+    2.5 **Corrigir pacotes quebrados**: Isso atualizará a lista de pacotes disponíveis e tentará corrigir pacotes quebrados ou com dependências ausentes:
+    ```bash
+    sudo apt --fix-broken install
+    ```
+
+    2.6 Limpar o `cache` do gerenciador de pacotes `apt` novamente:
+    ```bash
+    sudo apt clean
+    ```
+
+    2.7 Para ver a lista de pacotes a serem atualizados, digite o seguinte comando e pressione `Enter`:
+    ```bash
+    sudo apt list --upgradable
+    ```
+
+    2.8 Realmente atualizar os pacotes instalados para as suas versões mais recentes, com base na última vez que você executou `sudo apt update`. Digite o seguinte comando e pressione `Enter`:
+    ```bash
+    sudo apt full-upgrade -y
+    ```
 
 
-## 2. Inicializar submodules existentes (se aplicável)
+3. **Verifique se o `OpenMPI` está instalado**: Execute:
 
-Se o seu repositório já tiver um `.gitmodules`, inicialize com:
+    ```bash
+    mpiexec --version
+    ```
 
-```bash
-git submodule update --init --recursive
-```
+    Se aparecer um erro como `command not found`, significa que o MPI precisa ser instalado.
 
+4. **Instale o `OpenMPI` (caso necessário)**:
 
-## 3. (Opcional) Executar o `prepare_repo.sh`
+    Se o comando acima falhou, instale com:
 
-É conveniente executar o `scripts/prepare_repo.sh` depois de clonar o `shell_scripts`,
-pois ele verifica se o seu repo está com todos os arquivos que é recomendado que um projeto
-tenha, sem excluir ou sobrescrever os arquivos existentes. Para isso, na raiz do seu projeto,
-execute o comando:
+    ```bash
+    sudo apt install openmpi-bin openmpi-common libopenmpi-dev -y
+    ```
 
-```bash
-bash subs/submodules/shell_scripts/scripts/prepare_repo.sh
-```
+5. **Teste a execução paralela**: Agora, teste se o `OpenMPI` está funcionando com `foam-extend`:
 
-O script faz, de forma resumida:
+    ```bash
+    mpirun --version
+    ```
 
-- Garante/atualiza submodules essenciais
-- Cria pastas padrão do projeto (docs, inputs, outputs, etc.)
-- Cria `__init__.py` onde for apropriado
-
+    Se o comando exibir a versão corretamente, está tudo funcionando.
 
 ## Compatibilidade
 
-- Testado em Linux Ubuntu (recomendado 20.04+).
-- Deve funcionar em Debian e WSL, desde que o Git e o Bash estejam disponíveis.
+- Testado em `Linux Ubuntu` (recomendado `20.04+`).
+- Deve funcionar em Debian e `WSL`, desde que o `Git` e o `Bash` estejam disponíveis.
 
 
 ## Licença
@@ -95,5 +116,5 @@ Para dúvidas ou problemas, abra uma issue no repositório do `GitHub`.
 
 ## Referências
 
-[1] OPENAI. ***Depurar código shell***. Disponível em: <https://chatgpt.com/g/g-p-6761f07a2b1c81918aa789debc65d68c/c/67c06bee-d0b8-8002-aa30-d2d0d57f1cfe>. ChatGPT. Acessado em: 11/12/2025.
+[1] OPENAI. ***Instalar o `mpi` no `linux ubuntu` no `terminal emulator`***. Disponível em: <https://chatgpt.com/g/g-p-6980caf949648191ad6acfcdbe590f9e-instalar/c/69aa086f-b33c-832f-9862-4b53d9dcf568>. ChatGPT. Acessado em: 11/12/2025.
 
